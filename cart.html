@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<body>
+<button id="openCart">🛒</button>
+
+<div id="cartModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>checking out</h2>
+            <span class="close-btn">&times;</span>
+        </div>
+        
+        <div class="modal-body">
+            <h1 class="empty-title">Your cart is empty</h1>
+            <p>You may check out all the available products and buy some in the shop</p>
+            <button class="return-btn">Return to shop ↗</button>
+        </div>
+        <button id="checkoutBtn" class="proceed-btn">Proceed to Checkout ↗</button>
+    </div>
+    <div class="modal-body" id="pop-up-items-list">
+    <p class="empty-msg">Your cart is empty</p>
+</div>
+</div>
+
+<style>
+    /* الخلفية اللي بتغطي الشاشة كلها */
+.modal {
+    display: none; /* مخفية في البداية */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* أسود شفاف */
+}
+
+/* المربع الأبيض اللي في النص */
+.modal-content {
+    background-color: white;
+    margin: 10% auto;
+    padding: 20px;
+    width: 90%;
+    max-width: 450px;
+    border-radius: 8px;
+    text-align: center;
+    position: relative;
+    animation: slideDown 0.3s; /* حركة دخول ناعمة */
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* زرار الإغلاق (X) */
+.close-btn {
+    font-size: 28px;
+    cursor: pointer;
+    float: right;
+}
+
+/* تنسيق الكلام والزرار الأسود */
+.empty-title { font-size: 24px; margin-top: 40px; }
+.return-btn {
+    background-color:rgb(6 , 71 , 71);
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+.proceed-btn {
+    background-color: black; 
+    color: white;            
+    width: 100%;             
+    padding: 15px;           
+    border: none;            
+    border-radius: 5px;      
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;        
+    transition: 0.3s;        
+}
+
+.proceed-btn:hover {
+    background-color: #333;  
+}
+</style>
+<script>
+    const modal = document.getElementById("cartModal");
+const btn = document.getElementById("openCart");
+const closeBtn = document.querySelector(".close-btn");
+
+// فتح ال pop up
+btn.onclick = function() {
+    modal.style.display = "block";
+}
+
+// قفل ال pop up
+closeBtn.onclick = function() {
+    modal.style.display = "none";
+}
+
+
+window.onclick = function(event) {
+    if (event.target == modal) {
+        modal.style.display = "none";
+    }
+}
+
+// تحديد المنتجات
+function updatePopUpDisplay() {
+    const popUpList = document.getElementById('pop-up-items-list');
+    
+    // لو فاضيه
+    if (cart.length === 0) {
+        popUpList.innerHTML = '<p class="empty-msg">Your cart is empty</p>';
+        return;
+    }
+
+    // لما نضيف المنتجات
+    popUpList.innerHTML = ''; 
+    
+    cart.forEach((item, index) => {
+        popUpList.innerHTML += `
+            <div class="product-item-popup" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee;">
+                <div>
+                    <strong style="display: block;">${item.name}</strong>
+                    <span style="color: #219150;">${item.price} LE</span>
+                </div>
+                <button onclick="removeItemFromCart(${index})" style="color: red; background: none; border: none; cursor: pointer; font-size: 12px;">Remove</button>
+            </div>
+        `;
+    });
+}
+
+// عشان يحذف
+function removeItemFromCart(index) {
+    cart.splice(index, 1); 
+    localStorage.setItem('myCart', JSON.stringify(cart)); // بيحدث 
+    updatePopUpDisplay(); 
+}
+
+openCartBtn.onclick = function() {
+    updatePopUpDisplay(); 
+    modal.style.display = "block";
+}
+</script>
